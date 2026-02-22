@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Valentine's Day</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 40%, #f48fb1 100%);
+    font-family: 'Lora', serif;
+    overflow: hidden;
+    perspective: 1200px;
+  }
+
+  /* Floating hearts background */
+  .bg-hearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-heart {
+    position: absolute;
+    bottom: -30px;
+    font-size: 20px;
+    opacity: 0.15;
+    animation: floatHeart linear infinite;
+  }
+  @keyframes floatHeart {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.15; }
+    50% { opacity: 0.25; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Card container */
+  .card-scene {
+    width: 340px;
+    height: 460px;
+    perspective: 1200px;
+    z-index: 1;
+    cursor: pointer;
+  }
+  @media (max-width: 400px) {
+    .card-scene { width: 290px; height: 400px; }
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+  }
+
+  /* Front of card */
+  .card-front {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    background: linear-gradient(180deg, #fff5f5 0%, #ffe0e6 100%);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(200, 50, 80, 0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    border: 3px solid #f48fb1;
+    z-index: 2;
+    transform-origin: left center;
+    transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .card.opened .card-front {
+    transform: rotateY(-160deg);
+  }
+
+  .card-front .pun-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 26px;
+    color: #c2185b;
+    margin-top: 18px;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .card-front .click-hint {
+    position: absolute;
+    bottom: 24px;
+    font-size: 14px;
+    color: #e91e63;
+    opacity: 0.7;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.05); }
+  }
+
+  /* Small decorative hearts on front */
+  .card-front .deco-hearts {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 16px;
+    color: #f48fb1;
+    opacity: 0.6;
+  }
+  .card-front .deco-hearts-left {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    font-size: 16px;
+    color: #f48fb1;
+    opacity: 0.6;
+  }
+
+  /* Inside of card */
+  .card-inside {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #fff9f9 0%, #fff0f3 100%);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(200, 50, 80, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 30px;
+    border: 3px solid #f48fb1;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .message {
+    font-family: 'Dancing Script', cursive;
+    font-size: 24px;
+    color: #880e4f;
+    text-align: center;
+    line-height: 1.6;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .card.opened .message {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 1.2s;
+  }
+
+  .message-heart {
+    font-size: 36px;
+    margin-top: 16px;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .card.opened .message-heart {
+    opacity: 1;
+    transition-delay: 2s;
+    animation: heartbeat 1.2s ease-in-out infinite 2s;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.15); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.1); }
+  }
+
+  /* Flowers */
+  .flowers-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 120px;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .flower {
+    position: absolute;
+    bottom: -10px;
+    transform: scale(0);
+    transform-origin: bottom center;
+  }
+  .card.opened .flower {
+    animation: growFlower 1.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  .card.opened .flower:nth-child(1) { animation-delay: 0.5s; }
+  .card.opened .flower:nth-child(2) { animation-delay: 0.7s; }
+  .card.opened .flower:nth-child(3) { animation-delay: 0.6s; }
+  .card.opened .flower:nth-child(4) { animation-delay: 0.8s; }
+  .card.opened .flower:nth-child(5) { animation-delay: 0.9s; }
+
+  @keyframes growFlower {
+    0% { transform: scale(0) translateY(0); }
+    100% { transform: scale(1) translateY(-10px); }
+  }
+
+  /* Confetti petals */
+  .petal {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    border-radius: 50% 0 50% 50%;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0;
+  }
+  @keyframes petalFall {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--drift), 110vh) rotate(720deg) scale(0.3);
+    }
+  }
+
+  /* Chameleon SVG styles */
+  .chameleon-wrapper {
+    width: 160px;
+    height: 140px;
+    position: relative;
+  }
+  .chameleon-wrapper svg {
+    width: 100%;
+    height: 100%;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating background hearts -->
+<div class="bg-hearts" id="bgHearts"></div>
+
+<!-- Card -->
+<div class="card-scene" id="cardScene">
+  <div class="card" id="card">
+
+    <!-- Front -->
+    <div class="card-front">
+      <span class="deco-hearts-left">&hearts; &hearts;</span>
+      <span class="deco-hearts">&hearts; &hearts;</span>
+
+      <div class="chameleon-wrapper">
+        <svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+          <!-- Branch -->
+          <path d="M20 145 Q60 140 100 142 Q140 144 180 138" stroke="#8d6e63" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <!-- Body -->
+          <ellipse cx="105" cy="118" rx="42" ry="28" fill="#66bb6a" />
+          <!-- Belly stripe -->
+          <ellipse cx="105" cy="125" rx="34" ry="16" fill="#a5d6a7" />
+          <!-- Tail curl -->
+          <path d="M60 120 Q40 115 35 100 Q32 85 45 80 Q55 78 55 88" stroke="#66bb6a" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <!-- Back bumps -->
+          <circle cx="85" cy="95" r="5" fill="#4caf50" opacity="0.6"/>
+          <circle cx="100" cy="92" r="4" fill="#4caf50" opacity="0.5"/>
+          <circle cx="115" cy="94" r="5" fill="#4caf50" opacity="0.6"/>
+          <!-- Head -->
+          <ellipse cx="145" cy="105" rx="24" ry="22" fill="#66bb6a" />
+          <!-- Snout / crest -->
+          <path d="M160 95 Q172 88 168 100" fill="#66bb6a" stroke="#4caf50" stroke-width="1"/>
+          <ellipse cx="162" cy="98" rx="10" ry="8" fill="#66bb6a"/>
+          <!-- Eye - outer -->
+          <circle cx="150" cy="100" r="11" fill="#fff" stroke="#4caf50" stroke-width="1.5"/>
+          <!-- Eye - iris -->
+          <circle cx="152" cy="100" r="6" fill="#1b5e20"/>
+          <!-- Eye - pupil -->
+          <circle cx="153" cy="99" r="3" fill="#000"/>
+          <!-- Eye - shine -->
+          <circle cx="155" cy="97" r="1.5" fill="#fff"/>
+          <!-- Smile -->
+          <path d="M158 108 Q162 114 155 113" stroke="#2e7d32" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <!-- Front leg -->
+          <path d="M125 140 Q128 152 122 155 Q118 156 116 152" stroke="#66bb6a" stroke-width="5" fill="#66bb6a" stroke-linecap="round"/>
+          <!-- Front foot toes -->
+          <circle cx="119" cy="153" r="2.5" fill="#4caf50"/>
+          <circle cx="123" cy="155" r="2.5" fill="#4caf50"/>
+          <!-- Back leg -->
+          <path d="M82 138 Q78 152 84 155 Q88 156 90 152" stroke="#66bb6a" stroke-width="5" fill="#66bb6a" stroke-linecap="round"/>
+          <!-- Back foot toes -->
+          <circle cx="86" cy="155" r="2.5" fill="#4caf50"/>
+          <circle cx="82" cy="154" r="2.5" fill="#4caf50"/>
+          <!-- Cheek blush -->
+          <ellipse cx="155" cy="110" rx="6" ry="3.5" fill="#ef9a9a" opacity="0.5"/>
+          <!-- Little heart above -->
+          <text x="140" y="72" font-size="18" fill="#e91e63" opacity="0.7">&hearts;</text>
+        </svg>
+      </div>
+
+      <p class="pun-text">You're one in a chameleon</p>
+      <span class="click-hint">tap to open</span>
+    </div>
+
+    <!-- Inside -->
+    <div class="card-inside">
+      <div class="message">
+        My love,<br><br>
+        Would you be my valentine?<br>
+        I'd love to take you out<br>for dinner
+      </div>
+      <div class="message-heart">&hearts;</div>
+
+      <!-- Flowers inside card -->
+      <div class="flowers-container">
+        <!-- Flower 1 - rose -->
+        <svg class="flower" style="left: 10%; width: 50px;" viewBox="0 0 60 120">
+          <line x1="30" y1="50" x2="30" y2="120" stroke="#4caf50" stroke-width="3"/>
+          <ellipse cx="18" cy="80" rx="12" ry="5" fill="#66bb6a" transform="rotate(-30 18 80)"/>
+          <ellipse cx="42" cy="70" rx="12" ry="5" fill="#66bb6a" transform="rotate(30 42 70)"/>
+          <circle cx="30" cy="38" r="14" fill="#e91e63"/>
+          <circle cx="24" cy="34" r="10" fill="#f06292"/>
+          <circle cx="36" cy="34" r="10" fill="#f06292"/>
+          <circle cx="30" cy="28" r="8" fill="#f48fb1"/>
+          <circle cx="30" cy="34" r="5" fill="#fce4ec"/>
+        </svg>
+        <!-- Flower 2 - tulip -->
+        <svg class="flower" style="left: 30%; width: 45px;" viewBox="0 0 60 120">
+          <line x1="30" y1="55" x2="30" y2="120" stroke="#4caf50" stroke-width="3"/>
+          <ellipse cx="22" cy="85" rx="11" ry="4" fill="#66bb6a" transform="rotate(-25 22 85)"/>
+          <path d="M18 55 Q16 30 30 20 Q44 30 42 55 Z" fill="#e53935"/>
+          <path d="M22 50 Q22 32 30 24 Q30 35 28 50 Z" fill="#ef5350" opacity="0.7"/>
+          <path d="M38 50 Q38 32 30 24 Q30 35 32 50 Z" fill="#ef5350" opacity="0.7"/>
+        </svg>
+        <!-- Flower 3 - daisy -->
+        <svg class="flower" style="left: 52%; width: 55px;" viewBox="0 0 60 120">
+          <line x1="30" y1="50" x2="30" y2="120" stroke="#4caf50" stroke-width="3"/>
+          <ellipse cx="40" cy="75" rx="12" ry="5" fill="#66bb6a" transform="rotate(20 40 75)"/>
+          <ellipse cx="30" cy="30" rx="6" ry="14" fill="#fff" transform="rotate(0 30 30)"/>
+          <ellipse cx="30" cy="30" rx="6" ry="14" fill="#fff" transform="rotate(60 30 30)"/>
+          <ellipse cx="30" cy="30" rx="6" ry="14" fill="#fff" transform="rotate(120 30 30)"/>
+          <circle cx="30" cy="30" r="7" fill="#ffeb3b"/>
+        </svg>
+        <!-- Flower 4 - small rose -->
+        <svg class="flower" style="left: 75%; width: 42px;" viewBox="0 0 60 120">
+          <line x1="30" y1="50" x2="30" y2="120" stroke="#4caf50" stroke-width="3"/>
+          <ellipse cx="20" cy="82" rx="10" ry="4" fill="#66bb6a" transform="rotate(-20 20 82)"/>
+          <circle cx="30" cy="36" r="12" fill="#f06292"/>
+          <circle cx="26" cy="33" r="8" fill="#f48fb1"/>
+          <circle cx="34" cy="33" r="8" fill="#f48fb1"/>
+          <circle cx="30" cy="30" r="5" fill="#fce4ec"/>
+        </svg>
+        <!-- Flower 5 - lavender -->
+        <svg class="flower" style="left: 90%; width: 40px;" viewBox="0 0 60 130">
+          <line x1="30" y1="60" x2="30" y2="130" stroke="#4caf50" stroke-width="2.5"/>
+          <ellipse cx="38" cy="90" rx="10" ry="4" fill="#66bb6a" transform="rotate(25 38 90)"/>
+          <circle cx="30" cy="52" r="5" fill="#ce93d8"/>
+          <circle cx="26" cy="42" r="5" fill="#ba68c8"/>
+          <circle cx="34" cy="42" r="5" fill="#ba68c8"/>
+          <circle cx="28" cy="32" r="4.5" fill="#ab47bc"/>
+          <circle cx="33" cy="32" r="4.5" fill="#ab47bc"/>
+          <circle cx="30" cy="24" r="4" fill="#9c27b0"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Background floating hearts
+  (function createBgHearts() {
+    const container = document.getElementById('bgHearts');
+    const hearts = ['\u2665', '\u2764', '\u2661'];
+    for (let i = 0; i < 15; i++) {
+      const span = document.createElement('span');
+      span.className = 'bg-heart';
+      span.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      span.style.left = Math.random() * 100 + '%';
+      span.style.fontSize = (14 + Math.random() * 18) + 'px';
+      span.style.animationDuration = (6 + Math.random() * 8) + 's';
+      span.style.animationDelay = (Math.random() * 10) + 's';
+      container.appendChild(span);
+    }
+  })();
+
+  // Card open
+  const card = document.getElementById('card');
+  const cardScene = document.getElementById('cardScene');
+  let opened = false;
+
+  cardScene.addEventListener('click', function () {
+    if (opened) return;
+    opened = true;
+    card.classList.add('opened');
+
+    // Spawn confetti petals after a short delay
+    setTimeout(spawnPetals, 800);
+  });
+
+  function spawnPetals() {
+    const colors = ['#e91e63', '#f06292', '#f48fb1', '#ff80ab', '#ff4081',
+                    '#ce93d8', '#ef9a9a', '#ffcdd2', '#f8bbd0', '#fce4ec'];
+    const rect = cardScene.getBoundingClientRect();
+    const originX = rect.left + rect.width / 2;
+    const originY = rect.top + rect.height / 3;
+
+    for (let i = 0; i < 60; i++) {
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      const size = 8 + Math.random() * 14;
+      petal.style.width = size + 'px';
+      petal.style.height = size + 'px';
+      petal.style.background = colors[Math.floor(Math.random() * colors.length)];
+      petal.style.left = (originX + (Math.random() - 0.5) * 60) + 'px';
+      petal.style.top = (originY + (Math.random() - 0.5) * 40) + 'px';
+      petal.style.setProperty('--drift', (Math.random() - 0.5) * 300 + 'px');
+
+      const shapes = [
+        '50% 0 50% 50%',    // petal-ish
+        '50% 50% 50% 0',
+        '0 50% 50% 50%',
+        '50%',               // circle
+      ];
+      petal.style.borderRadius = shapes[Math.floor(Math.random() * shapes.length)];
+
+      const duration = 2 + Math.random() * 2.5;
+      const delay = Math.random() * 0.6;
+      petal.style.animation = `petalFall ${duration}s ease-out ${delay}s forwards`;
+
+      document.body.appendChild(petal);
+
+      // Clean up
+      setTimeout(() => petal.remove(), (duration + delay) * 1000 + 200);
+    }
+  }
+</script>
+</body>
+</html>
